@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 40px 16px;
+            background: #f4f4f4;
+        }
+
+        .chat {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 16px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #messages {
+            padding-left: 20px;
+        }
+
+        #messages li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <main class="chat">
+        <h1>Chat</h1>
+
+        <form id="chat-form">
+            <input id="message-input" type="text" placeholder="Type your message" autocomplete="off">
+            <button type="submit">Send Message</button>
+        </form>
+
+        <h2>Server responses</h2>
+        <ul id="messages"></ul>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io()
+        const form = document.getElementById('chat-form')
+        const input = document.getElementById('message-input')
+        const messages = document.getElementById('messages')
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault()
+
+            const message = input.value.trim()
+
+            if (!message) {
+                return
+            }
+
+            socket.emit('chat message', message)
+            input.value = ''
+            input.focus()
+        })
+
+        socket.on('message received', (response) => {
+            const item = document.createElement('li')
+            item.textContent = typeof response === 'string' ? response : response.text
+            messages.appendChild(item)
+        })
+    </script>
+</body>
+</html>
